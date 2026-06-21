@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Special Surprise</titleSurprise</title>>
+    <!-- Canvas Confetti Library for the celebration effect -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Comic Sans MS', 'Chalkboard SE', sans-serif;
+            user-select: none;
+        }
+
+        body {
+            background-color: #fde2e4;
+            background-image: radial-gradient(#ffccd5 1px, transparent 1px);
+            background-size: 20px 20px;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* FLOATING HEARTS ANIMATION SETUP */
+        .heart-particle {
+            position: absolute;
+            bottom: -50px;
+            pointer-events: none;
+            animation: floatUp linear forwards;
+            opacity: 0.6;
+        }
+
+        @keyframes floatUp {
+            0% {
+                transform: translateY(0) translateX(0) scale(0.5);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.6;
+            }
+            90% {
+                opacity: 0.6;
+            }
+            100% {
+                transform: translateY(-110vh) translateX(var(--random-x)) scale(var(--random-scale));
+                opacity: 0;
+            }
+        }
+
+        .container {
+            width: 90%;
+            max-width: 400px;
+            z-index: 10;
+        }
+
+        /* Card Styling */
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 24px;
+            padding: 35px 25px;
+            text-align: center;
+            box-shadow: 0 15px 35px rgba(225, 145, 160, 0.3);
+            border: 2px solid white;
+            display: none;
+            animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        .card.active {
+            display: block;
+        }
+
+        @keyframes popIn {
+            from { opacity: 0; transform: scale(0.85); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .large-heart {
+            font-size: 70px;
+            color: #d946ef;
+            margin-bottom: 20px;
+            animation: beat 1.2s infinite;
+        }
+
+        @keyframes beat {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .emoji-header {
+            font-size: 40px;
+            margin-bottom: 15px;
+        }
+
+        p {
+            color: #6a097d;
+            font-size: 18px;
+            font-weight: bold;
+            line-height: 1.5;
+            margin-bottom: 25px;
+        }
+
+        /* Progress Loading Bar */
+        .progress-container {
+            width: 100%;
+            background: #f3d1d9;
+            border-radius: 10px;
+            height: 12px;
+            overflow: hidden;
+            margin-top: 15px;
+        }
+
+        .progress-bar {
+            width: 0%;
+            height: 100%;
+            background: #c084fc;
+            border-radius: 10px;
+            transition: width 0.1s linear;
+        }
+
+        /* Buttons layout */
+        .btn-purple {
+            width: 100%;
+            padding: 14px;
+            background: #a855f7;
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 6px 15px rgba(168, 85, 247, 0.3);
+            transition: all 0.2s;
+        }
+
+        .btn-purple:active {
+            transform: scale(0.97);
+        }
+
+        .choice-row {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+
+        .btn-choice {
+            flex: 1;
+            padding: 12px;
+            border-radius: 50px;
+            font-weight: bold;
+            font-size: 16px;
+            cursor: pointer;
+            border: none;
+            color: white;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .btn-yes { background: #a855f7; }
+        .btn-no { background: #94a3b8; }
+
+        .secret-input {
+            width: 100%;
+            padding: 12px 20px;
+            border: 2px solid #f3d1d9;
+            border-radius: 50px;
+            font-size: 16px;
+            text-align: center;
+            margin-bottom: 15px;
+            outline: none;
+            color: #6a097d;
+            font-weight: bold;
+        }
+
+        .secret-input:focus {
+            border-color: #a855f7;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        
+        <!-- SCREEN 1: THE INITIAL LOADING BAR -->
+        <div class="card active" id="scrLoading" style="background: transparent; border: none; box-shadow: none;">
+            <div class="large-heart">💗</div>
+            <p>Take a deep breath, my love. A special surprise awaits you...</p>
+            <div class="progress-container">
+                <div class="progress-bar" id="loadBar"></div>
+            </div>
+        </div>
+
+        <!-- SCREEN 2: INITIAL PROMPT -->
+        <div class="card" id="scrPrompt">
+            <div class="emoji-header">💖</div>
+            <p>At first, I want to ask you something before we go ahead...</p>
+            <button class="btn-purple" onclick="changeScreen('scrPrompt', 'scrQuestion')">Click here to know</button>
+        </div>
+
+        <!-- SCREEN 3: CAN YOU BE MINE FOREVER? -->
+        <div class="card" id="scrQuestion">
+            <div class="emoji-header">🥰</div>
+            <p>Could you be mine for all time?</p>
+            <div class="choice-row">
+                <button class="btn-choice btn-yes" onclick="celebrateAndNext()">Yesss</button>
+                <button class="btn-choice btn-no" onclick="triggerGuiltTrip('no1')">Nooo</button>
+            </div>
+        </div>
+
+        <!-- SCREEN 3.5: ARE YOU SURE? -->
+        <div class="card" id="scrSure">
+            <div class="emoji-header">🙃</div>
+            <p>Are you sure?</p>
+            <div class="choice-row">
+                <button class="btn-choice btn-yes" onclick="celebrateAndNext()">Yesss</button>
+                <button class="btn-choice btn-no" onclick="triggerGuiltTrip('no2')">Nooo</button>
+            </div>
+        </div>
+
+        <!-- SCREEN 4: GUILT TRIP -->
+        <div class="card" id="scrGuilt">
+            <div class="emoji-header">🥺</div>
+            <p>Oh no! You can't really say no to this! You're already mine. Go back and make the right choice!</p>
+            <button class="btn-purple" onclick="changeScreen('scrGuilt', 'scrQuestion')">Go back</button>
+        </div>
+
+        <!-- SCREEN 5: SUCCESS CELEBRATION -->
+        <div class="card" id="scrSuccess">
+            <div class="emoji-header">💕</div>
+            <p>Yesss! You always make my heart smile! I'm so lucky to have you in my life.</p>
+            <button class="btn-purple" onclick="changeScreen('scrSuccess', 'scrSecret')">More love ahead</button>
+        </div>
+
+        <!-- SCREEN 6: SECRET CODE -->
+        <div class="card" id="scrSecret">
+            <div class="emoji-header">🔒</div>
+            <p>A little secret between us!<br>Enter the code to unlock more love.</p>
+            <input type="password" class="secret-input" id="secretCodeField" placeholder="💖 Enter secret code">
+            <button class="btn-purple" onclick="verifySecretCode()">Unlock</button>
+        </div>
+
+    </div>
+
+    <script>
+        // BACKGROUND FLOATING HEARTS GENERATOR
+        function createFloatingHeart() {
+            const heart = document.createElement('div');
+            heart.classList.add('heart-particle');
+            
+            // Randomly choose a heart design/color
+            const hearts = ['❤️', '💗', '💖', '💕', '✨'];
+            heart.innerText = hearts[Math.floor(Math.random() * hearts.length)];
+            
+            // Random styling options
+            const startX = Math.random() * 100; // start position across screen width
+            const duration = Math.random() * 3 + 4; // speed: between 4s and 7s
+            const randomXMovement = (Math.random() * 150) - 75; // drift left/right up to 75px
+            const randomScale = Math.random() * 0.8 + 0.6; // random size variant
+            
+            heart.style.left = startX + 'vw';
+            heart.style.animationDuration = duration + 's';
+            heart.style.setProperty('--random-x', randomXMovement + 'px');
+            heart.style.setProperty('--random-scale', randomScale);
+            
+            // Randomize font size slightly
+            heart.style.fontSize = Math.random() * 10 + 16 + 'px';
+
+            document.body.appendChild(heart);
+
+            // Clean up old hearts from DOM
+            setTimeout(() => {
+                heart.remove();
+            }, duration * 1000);
+        }
+
+        // Generate a new heart every 400 milliseconds
+        setInterval(createFloatingHeart, 400);
+
+        // Screen Navigation Utility
+        function changeScreen(currentId, nextId) {
+            document.getElementById(currentId).style.display = 'none';
+            document.getElementById(nextId).style.display = 'block';
+        }
+
+        // Screen 1: Loading Routine
+        window.addEventListener('DOMContentLoaded', () => {
+            const bar = document.getElementById('loadBar');
+            let width = 0;
+            const interval = setInterval(() => {
+                if (width >= 100) {
+                    clearInterval(interval);
+                    setTimeout(() => {
+                        changeScreen('scrLoading', 'scrPrompt');
+                    }, 400);
+                } else {
+                    width += 2;
+                    bar.style.width = width + '%';
+                }
+            }, 50); 
+        });
+
+        // "No" routing logic
+        function triggerGuiltTrip(stage) {
+            if (stage === 'no1') {
+                changeScreen('scrQuestion', 'scrSure');
+            } else {
+                changeScreen('scrSure', 'scrGuilt');
+            }
+        }
+
+        // Confetti explosion framework on picking Yes
+        function celebrateAndNext() {
+            var duration = 3 * 1000;
+            var end = Date.now() + duration;
+
+            (function frame() {
+                confetti({
+                    particleCount: 4,
+                    angle: 60,
+                    spread: 55,
+                    origin: { x: 0 },
+                    colors: ['#a855f7', '#f472b6', '#f43f5e']
+                });
+                confetti({
+                    particleCount: 4,
+                    angle: 120,
+                    spread: 55,
+                    origin: { x: 1 },
+                    colors: ['#a855f7', '#f472b6', '#f43f5e']
+                });
+
+                if (Date.now() < end) {
+                    requestAnimationFrame(frame);
+                }
+            }());
+
+            if(document.getElementById('scrSure').style.display === 'block') {
+                changeScreen('scrSure', 'scrSuccess');
+            } else {
+                changeScreen('scrQuestion', 'scrSuccess');
+            }
+        }
+
+        // Password verification logic
+        function verifySecretCode() {
+            const codeInput = document.getElementById('secretCodeField').value;
+            if(codeInput.trim().toLowerCase() === 'love') {
+                alert("✨ Correct! I love you infinitely! ❤️");
+            } else {
+                alert("❌ Wrong code! Hint: It's a 4 letter word starting with 'l'...");
+            }
+        }
+    </script>
+</body>
+</html>
